@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none';"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Spotify Widget — Settings</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <svg class="logo" viewBox="0 0 280 260" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff4284" />
+            <stop offset="50%" stop-color="#e0369e" />
+            <stop offset="100%" stop-color="#8a42e4" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 140 218 C 132 212 42 154 36 96 C 32 58 62 30 96 30 C 117 30 132 42 140 58 C 148 42 163 30 184 30 C 218 30 248 58 244 96 C 238 154 148 212 140 218 Z"
+          fill="url(#logoGrad)"
+        />
+      </svg>
+      <div>
+        <h1>Heart Spotify Widget</h1>
+        <p class="subtitle">Configure Spotify PKCE login, fallback source, and appearance</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Spotify Web API (PKCE)</h2>
+        <span id="authBadge" class="badge">Not Connected</span>
+      </div>
+
+      <p class="hint">
+        Create an app in the Spotify Developer Dashboard, add the redirect URI below, and paste your
+        <strong>Client ID</strong> (no Client Secret required).
+      </p>
+
+      <label class="field">
+        <span>Spotify Client ID</span>
+        <input id="clientIdInput" type="text" placeholder="e.g. a1b2c3d4e5f6..." autocomplete="off" spellcheck="false" />
+      </label>
+
+      <div class="row-inline">
+        <label class="field grow">
+          <span>Callback Port</span>
+          <input id="redirectPortInput" type="number" min="1024" max="65535" step="1" />
+        </label>
+        <button id="saveSpotifyBtn" class="btn secondary" type="button">Save</button>
+      </div>
+
+      <div class="field">
+        <span>Redirect URI (register this exact value in Spotify Dashboard)</span>
+        <div class="copy-row">
+          <code id="redirectUriCode" class="code-box">http://127.0.0.1:43821/callback</code>
+          <button id="copyUriBtn" class="btn ghost" type="button">Copy</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="connectBtn" class="btn primary" type="button">Connect Spotify</button>
+        <button id="cancelAuthBtn" class="btn secondary hidden" type="button">Cancel</button>
+        <button id="disconnectBtn" class="btn danger hidden" type="button">Disconnect</button>
+        <button id="refreshBtn" class="btn ghost" type="button">Refresh Now</button>
+      </div>
+
+      <p id="authMessage" class="status-note"></p>
+    </section>
+
+    <section class="card">
+      <h2>Playback Source</h2>
+      <label class="field">
+        <span>Provider Mode</span>
+        <select id="providerModeSelect">
+          <option value="auto">Auto (Spotify Web API → Local MPRIS / SMTC)</option>
+          <option value="spotify">Spotify Web API Only</option>
+          <option value="local">Local Media Player Only (MPRIS / SMTC)</option>
+        </select>
+      </label>
+
+      <div class="row-inline">
+        <label class="field grow">
+          <span>MPRIS Player Filter (Linux)</span>
+          <input id="mprisPlayerInput" type="text" placeholder="spotify (leave blank for any)" />
+        </label>
+        <label class="field compact">
+          <span>Poll (ms)</span>
+          <input id="pollIntervalInput" type="number" min="1500" max="10000" step="250" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Appearance & Window</h2>
+
+      <label class="slider-field">
+        <div class="slider-label">
+          <span>Heart Size (or Ctrl+Scroll on the heart)</span>
+          <strong id="sizeValue">260 px</strong>
+        </div>
+        <input id="sizeRange" type="range" min="150" max="440" step="5" />
+      </label>
+
+      <div class="btn-row">
+        <button id="presetSmallBtn" class="btn ghost" type="button">Small (190px)</button>
+        <button id="presetMedBtn" class="btn ghost" type="button">Medium (260px)</button>
+        <button id="presetLargeBtn" class="btn ghost" type="button">Large (340px)</button>
+      </div>
+
+      <label class="slider-field">
+        <div class="slider-label">
+          <span>Opacity</span>
+          <strong id="opacityValue">100%</strong>
+        </div>
+        <input id="opacityRange" type="range" min="0.25" max="1" step="0.05" />
+      </label>
+
+      <label class="field">
+        <span>Window Layer</span>
+        <select id="windowLayerSelect">
+          <option value="top">Always on Top (floating)</option>
+          <option value="normal">Normal Window</option>
+          <option value="desktop">Desktop Layer (behind normal windows)</option>
+        </select>
+      </label>
+
+      <div class="toggles-grid">
+        <label class="toggle">
+          <input id="colorHaloCheck" type="checkbox" />
+          <span>Album color halo</span>
+        </label>
+        <label class="toggle">
+          <input id="heartbeatPulseCheck" type="checkbox" />
+          <span>Heartbeat pulse</span>
+        </label>
+        <label class="toggle">
+          <input id="launchAtLoginCheck" type="checkbox" />
+          <span>Start on login</span>
+        </label>
+        <label class="toggle">
+          <input id="skipTaskbarCheck" type="checkbox" />
+          <span>Hide from taskbar</span>
+        </label>
+        <label class="toggle">
+          <input id="clickThroughCheck" type="checkbox" />
+          <span>Click-through lock</span>
+        </label>
+      </div>
+
+      <p class="hint">
+        Outline appears <strong>only during ads</strong> (white countdown border). Double-click left/right halves to skip, scroll for volume.
+      </p>
+
+      <div class="btn-row">
+        <button id="resetPosBtn" class="btn secondary" type="button">Reset Window Position</button>
+        <button id="openSpotifyBtn" class="btn ghost" type="button">Open Spotify</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="envInfo">Platform: —</span>
+      <span id="hotkeyHint">Unlock click-through: Ctrl+Shift+H</span>
+    </footer>
+  </main>
+
+  <script src="settings.js"></script>
+</body>
+</html>

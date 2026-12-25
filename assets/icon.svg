@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 260" width="280" height="260">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4284" />
+      <stop offset="50%" stop-color="#e0369e" />
+      <stop offset="100%" stop-color="#8a42e4" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M 140 218 C 132 212 42 154 36 96 C 32 58 62 30 96 30 C 117 30 132 42 140 58 C 148 42 163 30 184 30 C 218 30 248 58 244 96 C 238 154 148 212 140 218 Z"
+    fill="url(#g)"
+  />
+</svg>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https: http: file:; connect-src 'none';"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Spotify Widget</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="widgetRoot" class="widget-root is-idle halo-enabled pulse-enabled">
+    <div id="heartStage" class="heart-stage" title="Drag to move · Double-click left/right to skip · Scroll for volume · Ctrl+Scroll to resize">
+      <div id="heartVisual" class="heart-visual">
+        <svg
+          id="heartSvg"
+          class="heart-svg"
+          viewBox="0 0 280 260"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Spotify Now Playing heart widget"
+        >
+          <defs>
+            <clipPath id="heartClip">
+              <path id="heartClipPath" d="M 140 218 C 132 212 42 154 36 96 C 32 58 62 30 96 30 C 117 30 132 42 140 58 C 148 42 163 30 184 30 C 218 30 248 58 244 96 C 238 154 148 212 140 218 Z" />
+            </clipPath>
+
+            <linearGradient id="idleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3b1838" />
+              <stop offset="50%" stop-color="#1d1229" />
+              <stop offset="100%" stop-color="#0f1829" />
+            </linearGradient>
+
+            <radialGradient id="idleOrb" cx="50%" cy="38%" r="58%">
+              <stop offset="0%" stop-color="#ff528f" stop-opacity="0.48" />
+              <stop offset="60%" stop-color="#8b48a8" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+
+            <linearGradient id="heartVignette" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#06040a" stop-opacity="0.12" />
+              <stop offset="45%" stop-color="#06040a" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#06040a" stop-opacity="0.86" />
+            </linearGradient>
+          </defs>
+
+          <!-- Heart-masked artwork, idle fallback, ad backdrop, and split skip flash -->
+          <g clip-path="url(#heartClip)">
+            <rect x="20" y="16" width="240" height="220" fill="url(#idleGradient)" />
+            <rect class="idle-orb" x="20" y="16" width="240" height="220" fill="url(#idleOrb)" />
+
+            <g id="idleGlyph" class="idle-glyph" aria-hidden="true">
+              <g fill="rgba(255,255,255,0.9)">
+                <path d="M 127 96 L 170 86 L 170 96 L 127 106 Z" />
+                <rect x="127" y="96" width="5" height="46" rx="2" />
+                <rect x="165" y="86" width="5" height="46" rx="2" />
+                <ellipse cx="121" cy="143" rx="11" ry="8.5" transform="rotate(-18 121 143)" />
+                <ellipse cx="159" cy="133" rx="11" ry="8.5" transform="rotate(-18 159 133)" />
+              </g>
+            </g>
+
+            <!-- Two stacked layers for smooth crossfade + settle-zoom transitions -->
+            <image
+              id="artLayerA"
+              class="album-art"
+              x="30"
+              y="24"
+              width="220"
+              height="200"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <image
+              id="artLayerB"
+              class="album-art"
+              x="30"
+              y="24"
+              width="220"
+              height="200"
+              preserveAspectRatio="xMidYMid slice"
+            />
+
+            <rect class="heart-vignette" x="20" y="16" width="240" height="220" fill="url(#heartVignette)" />
+
+            <!-- Split-heart double-click flash with subtle directional chevrons -->
+            <g id="flashLeft" class="skip-flash">
+              <rect x="20" y="16" width="120" height="220" fill="rgba(255,255,255,0.2)" />
+              <path d="M 104 108 L 86 126 L 104 144" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g id="flashRight" class="skip-flash">
+              <rect x="140" y="16" width="120" height="220" fill="rgba(255,255,255,0.2)" />
+              <path d="M 176 108 L 194 126 L 176 144" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Pure black ad screen + live countdown -->
+            <rect id="adBackdrop" class="ad-backdrop" x="20" y="16" width="240" height="220" fill="#000000" />
+            <text
+              id="adLabel"
+              class="ad-label"
+              x="140"
+              y="120"
+              text-anchor="middle"
+              dominant-baseline="middle"
+            >AD</text>
+            <text
+              id="adCountdown"
+              class="ad-countdown"
+              x="140"
+              y="156"
+              text-anchor="middle"
+              dominant-baseline="middle"
+            ></text>
+          </g>
+
+          <!-- White contour progress outline: ONLY visible while an ad is playing -->
+          <path
+            id="heartAdOutline"
+            class="heart-ad-outline"
+            pathLength="1000"
+            d="M 140 218 C 132 212 42 154 36 96 C 32 58 62 30 96 30 C 117 30 132 42 140 58 C 148 42 163 30 184 30 C 218 30 248 58 244 96 C 238 154 148 212 140 218 Z"
+          />
+
+          <!-- Invisible geometric hit-testing path -->
+          <path
+            id="heartHitPath"
+            class="heart-hit-path"
+            d="M 140 218 C 132 212 42 154 36 96 C 32 58 62 30 96 30 C 117 30 132 42 140 58 C 148 42 163 30 184 30 C 218 30 248 58 244 96 C 238 154 148 212 140 218 Z"
+          />
+        </svg>
+
+        <!-- Clean hover typography: ONLY song title & artist name -->
+        <div id="trackOverlay" class="track-overlay">
+          <div id="trackTitle" class="track-title">Nothing Playing</div>
+          <div id="trackArtist" class="track-artist">Play Spotify</div>
+        </div>
+
+        <!-- Transient pill for volume %, resize px, or errors -->
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- Minimal control bar under the heart: Play/Pause, Settings, Close -->
+    <div id="controlBar" class="control-bar" role="toolbar" aria-label="Widget controls">
+      <button id="btnPlayPause" class="ctrl-btn ctrl-primary" title="Play / Pause" aria-label="Play or pause">
+        <svg id="iconPlay" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" fill="currentColor" />
+        </svg>
+        <svg id="iconPause" class="hidden" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor" />
+        </svg>
+      </button>
+
+      <button id="btnSettings" class="ctrl-btn" title="Settings" aria-label="Open settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"
+            fill="currentColor"
+          />
+        </svg>
+      </button>
+
+      <button id="btnClose" class="ctrl-btn ctrl-danger" title="Close" aria-label="Close widget">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z" fill="currentColor" transform="translate(1.4 0)" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
